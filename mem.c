@@ -27,7 +27,6 @@ byte b_read (address adr)
     // находим адрес слова, в котором этот байт расположен
     address wadr = adr & ~1;
     word w = mem[wadr];
-    printf("mem[%o]=%x\n", wadr, w);
     return ((adr & 1) ? (w >> 8) : w) & 0xFF;
 }
 
