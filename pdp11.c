@@ -40,6 +40,41 @@ void mem_dump(address adr, int size)
     }
 }
 
+struct SSDD get_mr(word w)
+{
+    // последние 6 бит слова w разбираем как моду и регистр
+    int ireg = w & 7;       // номер регистра
+    int mode = w >> 3 & 7;  // режим адресации
+    struct SSDD res;
+
+    switch(mode) {
+        case 0:
+            trace(TRACE, "r%d ", ireg);
+            res.adr = ireg;
+            res.val = reg[ireg];
+            break;
+        case 1:
+            trace(TRACE, "(r%d) ", ireg);
+            res.adr = reg[ireg];
+            res.val = w_read(res.adr);
+            break;
+         case 2:
+            res.adr = reg[ireg];
+            res.val = w_read(res.adr);
+            reg[ireg] += 2;
+            if (ireg == 7)
+                trace(TRACE, "#%o ", res.val);
+            else
+                trace(TRACE, "(r%d)+ ", ireg);
+
+            break;           
+        default:
+            trace(ERROR, "\nMode %d not implemented yet!\n", mode);
+            exit(1);
+    }
+    return res;
+}
+
 void run(address start_adr)
 {
     pc = start_adr;
@@ -58,6 +93,13 @@ void run(address start_adr)
             Command cmd = commands[i];
             if ((w & cmd.mask) == cmd.opcode) {
                 trace(TRACE, "%s ", cmd.name);
+                if (cmd.argument & HAS_SS) {
+                    ss = get_mr(w >> 6);
+                }
+                if (cmd.argument & HAS_DD) {
+                    dd = get_mr(w);
+                }
+                
                 cmd.do_command();
                 trace(TRACE, "\n");
                 break;

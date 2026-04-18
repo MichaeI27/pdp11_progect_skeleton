@@ -4,6 +4,9 @@
 #include "mem.h"
 #include "logger.h"
 
+// все функции без аргументов, их аргументы находятся в глобальных переменных
+struct SSDD ss, dd;
+
 void do_unknown() {}
 
 void do_add() {}
@@ -18,10 +21,10 @@ void do_mov() {}
 
 // список всех команд, пишем внизу из-за моей лени написать все прототипы
 Command commands[] = {
-    {.mask=0170000, .opcode=0060000, .name="add",  .do_command=do_add},
-    {.mask=0177777, .opcode=0000000, .name="halt", .do_command=do_halt},
-    {.mask=0170000, .opcode=0010000, .name="mov",  .do_command=do_mov},
+    {.mask=0170000, .opcode=0060000, .name="add",  .do_command=do_add,  .argument = HAS_SS | HAS_DD},
+    {.mask=0177777, .opcode=0000000, .name="halt", .do_command=do_halt, .argument = NO_ARGUMENTS},
+    {.mask=0170000, .opcode=0010000, .name="mov",  .do_command=do_mov,  .argument = HAS_SS | HAS_DD},
 
-    // последняя команда обязана быть mask=0
-    {.mask=0, .opcode=0, .name="unknown",  .do_command=do_unknown},
+    // это должно быть последней командой в списке
+    {.mask=0, .opcode=0, .name="unknown",  .do_command=do_unknown, .argument = NO_ARGUMENTS},
 };
