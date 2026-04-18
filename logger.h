@@ -2,6 +2,7 @@
 
 enum LogLevel { ERROR, INFO, TRACE, DEBUG };
 
-enum LogLevel log_level = INFO;
+extern enum LogLevel log_level;
 
 void trace(enum LogLevel level, const char *format, ...);
+enum LogLevel set_log_level(enum LogLevel level);

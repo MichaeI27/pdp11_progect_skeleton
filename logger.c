@@ -3,6 +3,9 @@
 
 #include "logger.h"
 
+enum LogLevel log_level = INFO;
+
+
 void trace(enum LogLevel level, const char *format, ...) {
 
     if (level <= log_level) {
@@ -20,13 +23,13 @@ enum LogLevel set_log_level(enum LogLevel level) {
   return old_log_level;
 }
 
-int main()
-{
-    set_log_level(INFO);    // DEBUG
-    trace(INFO, "Info\n");
-    trace(ERROR, "Еrror, видно всегда\n");
-    trace(DEBUG, "Debug, если отлаживаемся\n");
-    trace(TRACE, "Trace, трассировка выполнения программы\n");
+// int main()
+// {
+//     set_log_level(INFO);    // DEBUG
+//     trace(INFO, "Info\n");
+//     trace(ERROR, "Еrror, видно всегда\n");
+//     trace(DEBUG, "Debug, если отлаживаемся\n");
+//     trace(TRACE, "Trace, трассировка выполнения программы\n");
 
-    return 0;
-}
+//     return 0;
+// }
