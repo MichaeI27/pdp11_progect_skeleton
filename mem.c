@@ -25,6 +25,7 @@ void b_write (address adr, byte val)
 byte b_read (address adr)
 {
     // читаем байт по адресу adr и возвращаем его
+    
     // находим адрес слова, в котором этот байт расположен
     address wadr = adr & ~1;
     word w = mem[wadr];
@@ -34,13 +35,29 @@ byte b_read (address adr)
 void w_write (address adr, word val)
 {
     // пишем значение (слово) val по адресу adr
-    assert((adr & 1) == 0);
-    mem[adr] = val;
+    // на адресах от 0 до 7 считаем, что адресуются регистры, а не RAM
+
+    if (adr < REGSIZE) {
+        // пишем в регистр
+        reg[adr] = val;
+    }
+    else {
+        // пишем в RAM
+        assert((adr & 1) == 0);
+        mem[adr] = val;
+    }
 }
 
 word w_read (address adr)
 {
     // читаем слово по адресу adr и возвращаем его
+    // на адресах от 0 до 7 считаем, что адресуются регистры, а не RAM
+
+    // регистры
+    if (adr < REGSIZE) {
+        return reg[adr];
+    }
+    // RAM
     assert((adr & 1) == 0);
     return mem[adr] & 0xFFFF;
 }
@@ -125,7 +142,7 @@ void test_mem_one(address adr, word expected_word, byte expected_byte1, byte exp
 
 void test_mem()
 {
-    test_mem_one(0,  0x0a0b, 0x0a, 0x0b);   // положительные числа
-    test_mem_one(10, 0xa1b2, 0xa1, 0xb2);   // отрицательные числа
-    test_mem_one(0,  0xa1b2, 0xa1, 0xb2);   // по тем же адресам числа пишутся без "грязи" 
+    test_mem_one(10,  0x0a0b, 0x0a, 0x0b);   // положительные числа
+    test_mem_one(20, 0xa1b2, 0xa1, 0xb2);    // отрицательные числа
+    test_mem_one(10,  0xa1b2, 0xa1, 0xb2);   // по тем же адресам числа пишутся без "грязи" 
 }

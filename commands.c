@@ -9,7 +9,9 @@ struct SSDD ss, dd;
 
 void do_unknown() {}
 
-void do_add() {}
+void do_add() {
+    w_write(dd.adr, ss.val + dd.val);
+}
 
 void do_halt() {
     trace(TRACE, "\nTHE END!\n");
@@ -17,7 +19,9 @@ void do_halt() {
     exit(0);
 }
 
-void do_mov() {}
+void do_mov() {
+    w_write(dd.adr, ss.val);
+}
 
 // список всех команд, пишем внизу из-за моей лени написать все прототипы
 Command commands[] = {
