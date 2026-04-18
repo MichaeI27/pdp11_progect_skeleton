@@ -4,7 +4,8 @@
 #include "mem.h"
 #include "logger.h"
 
-word mem[MEMSIZE];
+static word mem[MEMSIZE];
+word reg[REGSIZE];
 
 void b_write (address adr, byte val)
 {
@@ -42,6 +43,21 @@ word w_read (address adr)
     // читаем слово по адресу adr и возвращаем его
     assert((adr & 1) == 0);
     return mem[adr] & 0xFFFF;
+}
+
+void reg_dump()
+{
+    trace(TRACE, "-------------------------------\n");
+    trace(TRACE, "r0=%06o ", reg[0]);
+    trace(TRACE, "r2=%06o ", reg[2]);
+    trace(TRACE, "r4=%06o ", reg[4]);
+    trace(TRACE, "sp=%06o ", reg[6]);
+    trace(TRACE, "\n");
+    trace(TRACE, "r1=%06o ", reg[1]);
+    trace(TRACE, "r3=%06o ", reg[3]);
+    trace(TRACE, "r5=%06o ", reg[5]);
+    trace(TRACE, "pc=%06o ", reg[7]);
+    trace(TRACE, "\n");
 }
 
 void test_mem_one(address adr, word expected_word, byte expected_byte1, byte expected_byte0)
