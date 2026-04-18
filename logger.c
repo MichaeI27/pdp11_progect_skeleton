@@ -1,9 +1,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-enum LogLevel { ERROR, INFO, TRACE, DEBUG };
-
-enum LogLevel log_level = DEBUG;
+#include "logger.h"
 
 void trace(enum LogLevel level, const char *format, ...) {
 
