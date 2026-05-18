@@ -40,6 +40,7 @@ void mem_dump(address adr, int size)
     }
 }
 
+
 struct SSDD get_mr(word w)
 {
     // последние 6 бит слова w разбираем как моду и регистр
@@ -67,13 +68,84 @@ struct SSDD get_mr(word w)
             else
                 trace(TRACE, "(r%d)+ ", ireg);
 
-            break;           
+            break;
         default:
             trace(ERROR, "\nMode %d not implemented yet!\n", mode);
             exit(1);
     }
     return res;
 }
+
+// struct SSDD get_mr(word w)
+// {
+//     // последние 6 бит слова w разбираем как моду и регистр
+//     int ireg = w & 7;       // номер регистра
+//     int mode = w >> 3 & 7;  // режим адресации
+//     struct SSDD res;
+//
+//     int step = (is_comand_for_bite && ireg < 6) ? 1 : 2;
+//
+//     switch(mode) {
+//
+//         case 0:
+//             res.adr = ireg;
+//             if (is_comand_for_bite) {
+//                 char byte_val = (char)(reg[ireg] & 0xFF);
+//                 res.val = (word)(short)byte_val;
+//             } else {
+//                 res.val = reg[ireg];
+//             }
+//             trace(TRACE, "r%d ", ireg);
+//             break;
+//
+//         case 1:
+//             res.adr = reg[ireg];
+//             if (is_comand_for_bite) {
+//                 char byte_val = (char)b_read(res.adr);
+//                 res.val = (word)(short)byte_val;
+//             }
+//             else {
+//                 res.val = w_read(res.adr);
+//             }
+//             trace(TRACE, "(r%d) ", ireg);
+//             break;
+//
+//         case 2:
+//             res.adr = reg[ireg];
+//             if (is_comand_for_bite) {
+//                 char byte_val = (char)b_read(res.adr);
+//                 res.val = (word)(short)byte_val;
+//             }
+//             else {
+//                 res.val = w_read(res.adr);
+//             }
+//             reg[ireg] += step;
+//
+//             if (ireg == 7)
+//                 trace(TRACE, "#%o ", res.val);
+//             else
+//                 trace(TRACE, "(r%d)+ ", ireg);
+//             break;
+//
+//         case 4:
+//             reg[ireg] -= step;
+//             res.adr = reg[ireg];
+//             if (is_comand_for_bite) {
+//                 char byte_val = (char)b_read(res.adr);
+//                 res.val = (word)(short)byte_val;
+//             }
+//             else {
+//                 res.val = w_read(res.adr);
+//             }
+//             trace(TRACE, "-(r%d) ", ireg);
+//             break;
+//
+//         default:
+//             trace(ERROR, "\nMode %d not implemented yet!\n", mode);
+//             exit(1);
+//     }
+//     return res;
+// }
 
 void run(address start_adr)
 {
@@ -88,6 +160,8 @@ void run(address start_adr)
         trace(TRACE, "%06o %06o: ", pc, w);
         // pc сразу же указывает на следующее неразобранное слово
         pc += 2;
+        // проверим у нас слово или бит
+        is_comand_for_bite = (w >> 15) & 1;
         // тут будем искать какая команда закодирована в слове w
         for(int i = 0; i < 10; i++) {
             Command cmd = commands[i];
@@ -99,7 +173,7 @@ void run(address start_adr)
                 if (cmd.argument & HAS_DD) {
                     dd = get_mr(w);
                 }
-                
+
                 cmd.do_command();
                 trace(TRACE, "\n");
                 break;
@@ -112,7 +186,7 @@ void run(address start_adr)
 int main(int argc, char * argv[])
 {
     test_mem();
-    
+
     load_file(argv[1]);
     // проверим загруженный блок данных
     mem_dump(0x200, 20);

@@ -17,6 +17,7 @@ typedef struct {
 } Command;
 
 extern Command commands[];  // список команд
+extern int is_comand_for_bite; // 1, если для байт, 0 если для слов
 
 struct SSDD {
     address adr;    // адрес аргумента
